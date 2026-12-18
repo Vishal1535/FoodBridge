@@ -33,52 +33,103 @@ const sendTokenCookie = (res, userId, role) => {
 };
 
 // Helper: Styled HTML OTP Email Template
+// Helper: Modern Styled HTML OTP Email Template
 const otpEmailTemplate = ({ name, otp, title = "Verify Your Email" }) => {
+  const isReset = title.toLowerCase().includes("reset");
+  const subtitle = isReset
+    ? "We received a request to reset your FoodBridge password."
+    : "Welcome to FoodBridge! Please verify your email address to activate your account.";
+  const accentColor = isReset ? "#ea580c" : "#16a34a";
+  const accentDark = isReset ? "#c2410c" : "#15803d";
+  const badgeBg = isReset ? "#fff7ed" : "#f0fdf4";
+  const badgeBorder = isReset ? "#fdba74" : "#86efac";
+
   return `
   <!DOCTYPE html>
-  <html>
+  <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${title} - FoodBridge</title>
   </head>
-  <body style="margin:0; padding:0; background-color:#f4f7f5; font-family:Arial, sans-serif;">
-    <table width="100%" cellpadding="0" cellspacing="0" style="padding:30px 15px;">
+  <body style="margin:0; padding:0; background-color:#f3f4f6; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing:antialiased;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f4f6; padding:40px 16px;">
       <tr>
         <td align="center">
-          <table width="100%" cellpadding="0" cellspacing="0" style="max-width:500px; background:#ffffff; border-radius:12px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.08);">
+          <!-- Main Card -->
+          <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px; background-color:#ffffff; border-radius:16px; overflow:hidden; box-shadow:0 10px 25px rgba(0,0,0,0.06); border:1px solid #e5e7eb;">
             
+            <!-- Top Accent Bar -->
+            <tr>
+              <td style="height:6px; background:linear-gradient(90deg, ${accentColor}, #22c55e);"></td>
+            </tr>
+
             <!-- Header -->
             <tr>
-              <td style="background:#16a34a; padding:24px; text-align:center;">
-                <h1 style="margin:0; color:#ffffff; font-size:24px; letter-spacing:0.5px;">FoodBridge</h1>
-                <p style="margin:6px 0 0; color:#dcfce7; font-size:13px;">Sharing food, saving lives</p>
+              <td style="padding:32px 32px 20px; text-align:center;">
+                <div style="display:inline-block; background-color:${badgeBg}; border:1px solid ${badgeBorder}; border-radius:12px; padding:10px 18px; margin-bottom:16px;">
+                  <span style="font-size:20px; font-weight:800; color:${accentDark}; letter-spacing:-0.3px;">🍲 FoodBridge</span>
+                </div>
+                <p style="margin:0; font-size:13px; color:#6b7280; letter-spacing:0.6px; text-transform:uppercase; font-weight:600;">
+                  Sharing Food • Saving Lives
+                </p>
               </td>
             </tr>
 
-            <!-- Body -->
+            <!-- Divider -->
             <tr>
-              <td style="padding:30px 28px; color:#1f2937;">
-                <h2 style="margin:0 0 12px; font-size:20px; color:#111827;">${title}</h2>
-                <p style="margin:0 0 20px; font-size:15px; line-height:1.6; color:#4b5563;">
-                  Hello <strong>${name}</strong>,<br/>
-                  Use the verification code below to complete your request. This code is valid for <strong>10 minutes</strong>.
+              <td style="padding:0 32px;">
+                <div style="height:1px; background-color:#f3f4f6;"></div>
+              </td>
+            </tr>
+
+            <!-- Body Content -->
+            <tr>
+              <td style="padding:28px 32px 24px; color:#1f2937;">
+                <h2 style="margin:0 0 12px; font-size:22px; font-weight:700; color:#111827; text-align:center;">
+                  ${title}
+                </h2>
+                <p style="margin:0 0 8px; font-size:15px; line-height:1.6; color:#374151;">
+                  Hello <strong>${name}</strong>,
+                </p>
+                <p style="margin:0 0 24px; font-size:15px; line-height:1.6; color:#4b5563;">
+                  ${subtitle} Use the one-time verification code below:
                 </p>
 
                 <!-- OTP Box -->
-                <div style="background:#f0fdf4; border:1px dashed #16a34a; border-radius:8px; padding:18px; text-align:center; margin:20px 0;">
-                  <span style="font-size:32px; font-weight:bold; letter-spacing:8px; color:#15803d;">${otp}</span>
-                </div>
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;">
+                  <tr>
+                    <td align="center" style="background-color:${badgeBg}; border:2px dashed ${accentColor}; border-radius:12px; padding:22px 16px;">
+                      <span style="font-size:36px; font-weight:800; letter-spacing:10px; color:${accentDark}; font-family:'Courier New', Courier, monospace; display:inline-block; padding-left:10px;">
+                        ${otp}
+                      </span>
+                    </td>
+                  </tr>
+                </table>
 
-                <p style="margin:20px 0 0; font-size:13px; line-height:1.5; color:#6b7280;">
-                  If you didn't request this code, you can safely ignore this email.
+                <!-- Expiry & Security Info -->
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f9fafb; border-radius:10px; border:1px solid #e5e7eb; padding:14px 16px;">
+                  <tr>
+                    <td style="font-size:13px; line-height:1.5; color:#4b5563;">
+                      ⏳ <strong>Expires in 10 minutes</strong><br/>
+                      🔒 Never share this OTP with anyone. FoodBridge staff will never ask for your code.
+                    </td>
+                  </tr>
+                </table>
+
+                <p style="margin:24px 0 0; font-size:13px; line-height:1.5; color:#6b7280; text-align:center;">
+                  If you didn't request this email, you can safely ignore it.
                 </p>
               </td>
             </tr>
 
             <!-- Footer -->
             <tr>
-              <td style="background:#f9fafb; padding:16px; text-align:center; border-top:1px solid #e5e7eb;">
-                <p style="margin:0; font-size:12px; color:#9ca3af;">
+              <td style="background-color:#f9fafb; padding:20px 32px; text-align:center; border-top:1px solid #e5e7eb;">
+                <p style="margin:0 0 4px; font-size:12px; font-weight:600; color:#4b5563;">
+                  FoodBridge — Connecting Surplus Food With Those In Need
+                </p>
+                <p style="margin:0; font-size:11px; color:#9ca3af;">
                   © ${new Date().getFullYear()} FoodBridge. All rights reserved.
                 </p>
               </td>
@@ -92,7 +143,7 @@ const otpEmailTemplate = ({ name, otp, title = "Verify Your Email" }) => {
   </html>
   `;
 };
-
+// 1. Register + Send OTP (DP optional)
 // 1. Register + Send OTP (DP optional)
 export const register = async (req, res) => {
   try {
@@ -100,36 +151,17 @@ export const register = async (req, res) => {
       req.body;
 
     const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({ message: "Email is already registered" });
-    }
 
-    let profileImage = { url: "", publicId: "" };
-    if (req.file) {
-      const uploadResult = await uploadToCloudinary(req.file.buffer);
-      profileImage = {
-        url: uploadResult.secure_url,
-        publicId: uploadResult.public_id,
-      };
+    // If user exists and is already verified, block registration
+    if (existingUser && existingUser.isEmailVerified) {
+      return res.status(400).json({ message: "Email is already registered" });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 min
 
-    const user = await User.create({
-      name,
-      email,
-      password: hashedPassword,
-      phone,
-      role,
-      organizationName,
-      address,
-      profileImage,
-      otp,
-      otpExpiry,
-    });
-
+    // Send OTP email FIRST (so failed email doesn't save a stuck user)
     await sendEmail({
       to: email,
       subject: "FoodBridge - Email Verification OTP",
@@ -139,6 +171,47 @@ export const register = async (req, res) => {
         title: "Verify Your Email",
       }),
     });
+
+    let profileImage = existingUser?.profileImage || { url: "", publicId: "" };
+    if (req.file) {
+      if (profileImage.publicId) {
+        await cloudinary.uploader.destroy(profileImage.publicId);
+      }
+      const uploadResult = await uploadToCloudinary(req.file.buffer);
+      profileImage = {
+        url: uploadResult.secure_url,
+        publicId: uploadResult.public_id,
+      };
+    }
+
+    let user;
+    if (existingUser && !existingUser.isEmailVerified) {
+      // Update existing unverified user and resend OTP
+      existingUser.name = name;
+      existingUser.password = hashedPassword;
+      existingUser.phone = phone;
+      existingUser.role = role;
+      existingUser.organizationName = organizationName;
+      existingUser.address = address;
+      existingUser.profileImage = profileImage;
+      existingUser.otp = otp;
+      existingUser.otpExpiry = otpExpiry;
+      user = await existingUser.save();
+    } else {
+      // Create new user only after email is sent
+      user = await User.create({
+        name,
+        email,
+        password: hashedPassword,
+        phone,
+        role,
+        organizationName,
+        address,
+        profileImage,
+        otp,
+        otpExpiry,
+      });
+    }
 
     res.status(201).json({
       success: true,
