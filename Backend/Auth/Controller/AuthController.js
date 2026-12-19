@@ -34,115 +34,243 @@ const sendTokenCookie = (res, userId, role) => {
 
 // Helper: Styled HTML OTP Email Template
 // Helper: Modern Styled HTML OTP Email Template
+
 const otpEmailTemplate = ({ name, otp, title = "Verify Your Email" }) => {
   const isReset = title.toLowerCase().includes("reset");
-  const subtitle = isReset
-    ? "We received a request to reset your FoodBridge password."
-    : "Welcome to FoodBridge! Please verify your email address to activate your account.";
-  const accentColor = isReset ? "#ea580c" : "#16a34a";
+
+  const accentColor = isReset ? "#f97316" : "#16a34a";
   const accentDark = isReset ? "#c2410c" : "#15803d";
   const badgeBg = isReset ? "#fff7ed" : "#f0fdf4";
-  const badgeBorder = isReset ? "#fdba74" : "#86efac";
+  const badgeBorder = isReset ? "#fed7aa" : "#bbf7d0";
+
+  const subtitle = isReset
+    ? "We received a request to reset your FoodBridge account password."
+    : "Welcome to FoodBridge! Verify your email address to get started.";
 
   return `
   <!DOCTYPE html>
   <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${title} - FoodBridge</title>
   </head>
-  <body style="margin:0; padding:0; background-color:#f3f4f6; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing:antialiased;">
-    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f4f6; padding:40px 16px;">
+
+  <body style="
+    margin:0;
+    padding:0;
+    background:#f4f7f5;
+    font-family:Arial,Helvetica,sans-serif;
+  ">
+
+    <table width="100%" cellpadding="0" cellspacing="0"
+      style="background:#f4f7f5;padding:40px 15px;">
+
       <tr>
         <td align="center">
-          <!-- Main Card -->
-          <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px; background-color:#ffffff; border-radius:16px; overflow:hidden; box-shadow:0 10px 25px rgba(0,0,0,0.06); border:1px solid #e5e7eb;">
-            
-            <!-- Top Accent Bar -->
+
+          <table width="100%" cellpadding="0" cellspacing="0"
+            style="
+              max-width:520px;
+              background:#ffffff;
+              border-radius:18px;
+              overflow:hidden;
+              border:1px solid #e5e7eb;
+            ">
+
             <tr>
-              <td style="height:6px; background:linear-gradient(90deg, ${accentColor}, #22c55e);"></td>
+              <td style="
+                height:7px;
+                background:linear-gradient(90deg,#16a34a,#f97316);
+              "></td>
             </tr>
 
-            <!-- Header -->
             <tr>
-              <td style="padding:32px 32px 20px; text-align:center;">
-                <div style="display:inline-block; background-color:${badgeBg}; border:1px solid ${badgeBorder}; border-radius:12px; padding:10px 18px; margin-bottom:16px;">
-                  <span style="font-size:20px; font-weight:800; color:${accentDark}; letter-spacing:-0.3px;">🍲 FoodBridge</span>
+              <td align="center" style="padding:35px 25px 20px;">
+
+                <div style="
+                  display:inline-block;
+                  padding:12px 22px;
+                  background:#f0fdf4;
+                  border-radius:12px;
+                  border:1px solid #bbf7d0;
+                ">
+                  <span style="
+                    font-size:25px;
+                    font-weight:800;
+                    color:#15803d;
+                  ">🍲 FoodBridge</span>
                 </div>
-                <p style="margin:0; font-size:13px; color:#6b7280; letter-spacing:0.6px; text-transform:uppercase; font-weight:600;">
-                  Sharing Food • Saving Lives
+
+                <p style="
+                  color:#9ca3af;
+                  font-size:11px;
+                  font-weight:bold;
+                  letter-spacing:2px;
+                  margin:12px 0 0;
+                ">
+                  SHARING FOOD • SAVING LIVES
                 </p>
+
               </td>
             </tr>
 
-            <!-- Divider -->
             <tr>
-              <td style="padding:0 32px;">
-                <div style="height:1px; background-color:#f3f4f6;"></div>
-              </td>
-            </tr>
+              <td style="padding:15px 30px 30px;">
 
-            <!-- Body Content -->
-            <tr>
-              <td style="padding:28px 32px 24px; color:#1f2937;">
-                <h2 style="margin:0 0 12px; font-size:22px; font-weight:700; color:#111827; text-align:center;">
+                <h1 style="
+                  margin:0 0 15px;
+                  text-align:center;
+                  font-size:25px;
+                  color:#111827;
+                ">
                   ${title}
-                </h2>
-                <p style="margin:0 0 8px; font-size:15px; line-height:1.6; color:#374151;">
+                </h1>
+
+                <p style="
+                  font-size:15px;
+                  color:#374151;
+                  line-height:1.7;
+                ">
                   Hello <strong>${name}</strong>,
                 </p>
-                <p style="margin:0 0 24px; font-size:15px; line-height:1.6; color:#4b5563;">
-                  ${subtitle} Use the one-time verification code below:
+
+                <p style="
+                  font-size:14px;
+                  color:#6b7280;
+                  line-height:1.8;
+                  text-align:center;
+                ">
+                  ${subtitle}
                 </p>
 
-                <!-- OTP Box -->
-                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;">
+                <div style="
+                  margin:30px 0;
+                  padding:25px 15px;
+                  background:${badgeBg};
+                  border:1px solid ${badgeBorder};
+                  border-radius:15px;
+                  text-align:center;
+                ">
+
+                  <p style="
+                    margin:0 0 15px;
+                    color:${accentDark};
+                    font-size:12px;
+                    font-weight:bold;
+                    letter-spacing:2px;
+                  ">
+                    YOUR VERIFICATION CODE
+                  </p>
+
+                  <div style="
+                    font-size:36px;
+                    font-weight:800;
+                    letter-spacing:10px;
+                    color:${accentDark};
+                    font-family:Courier New,monospace;
+                  ">
+                    ${otp}
+                  </div>
+
+                  <p style="
+                    margin:15px 0 0;
+                    font-size:12px;
+                    color:#6b7280;
+                  ">
+                    Enter this code in your FoodBridge application.
+                  </p>
+
+                </div>
+
+                <table width="100%" cellpadding="0" cellspacing="0"
+                  style="
+                    background:#fff7ed;
+                    border:1px solid #fed7aa;
+                    border-radius:12px;
+                  ">
                   <tr>
-                    <td align="center" style="background-color:${badgeBg}; border:2px dashed ${accentColor}; border-radius:12px; padding:22px 16px;">
-                      <span style="font-size:36px; font-weight:800; letter-spacing:10px; color:${accentDark}; font-family:'Courier New', Courier, monospace; display:inline-block; padding-left:10px;">
-                        ${otp}
-                      </span>
+                    <td style="padding:16px;">
+
+                      <p style="
+                        margin:0 0 7px;
+                        font-size:14px;
+                        font-weight:bold;
+                        color:#c2410c;
+                      ">
+                        ⏳ OTP expires in 10 minutes
+                      </p>
+
+                      <p style="
+                        margin:0;
+                        font-size:12px;
+                        line-height:1.7;
+                        color:#78716c;
+                      ">
+                        For your account security, never share this
+                        verification code with anyone.
+                      </p>
+
                     </td>
                   </tr>
                 </table>
 
-                <!-- Expiry & Security Info -->
-                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f9fafb; border-radius:10px; border:1px solid #e5e7eb; padding:14px 16px;">
-                  <tr>
-                    <td style="font-size:13px; line-height:1.5; color:#4b5563;">
-                      ⏳ <strong>Expires in 10 minutes</strong><br/>
-                      🔒 Never share this OTP with anyone. FoodBridge staff will never ask for your code.
-                    </td>
-                  </tr>
-                </table>
-
-                <p style="margin:24px 0 0; font-size:13px; line-height:1.5; color:#6b7280; text-align:center;">
-                  If you didn't request this email, you can safely ignore it.
+                <p style="
+                  margin:25px 0 0;
+                  text-align:center;
+                  font-size:12px;
+                  line-height:1.7;
+                  color:#9ca3af;
+                ">
+                  If you didn't request this code, you can safely
+                  ignore this email.
                 </p>
+
               </td>
             </tr>
 
-            <!-- Footer -->
             <tr>
-              <td style="background-color:#f9fafb; padding:20px 32px; text-align:center; border-top:1px solid #e5e7eb;">
-                <p style="margin:0 0 4px; font-size:12px; font-weight:600; color:#4b5563;">
-                  FoodBridge — Connecting Surplus Food With Those In Need
+              <td style="
+                padding:22px;
+                background:#f9fafb;
+                border-top:1px solid #e5e7eb;
+                text-align:center;
+              ">
+
+                <p style="
+                  margin:0 0 8px;
+                  font-size:13px;
+                  font-weight:bold;
+                  color:#374151;
+                ">
+                  FoodBridge
                 </p>
-                <p style="margin:0; font-size:11px; color:#9ca3af;">
+
+                <p style="
+                  margin:0;
+                  font-size:11px;
+                  color:#9ca3af;
+                  line-height:1.6;
+                ">
+                  Connecting Surplus Food With Those In Need.
+                  <br>
                   © ${new Date().getFullYear()} FoodBridge. All rights reserved.
                 </p>
+
               </td>
             </tr>
 
           </table>
+
         </td>
       </tr>
     </table>
+
   </body>
   </html>
   `;
 };
+
 // 1. Register + Send OTP (DP optional)
 // 1. Register + Send OTP (DP optional)
 export const register = async (req, res) => {
