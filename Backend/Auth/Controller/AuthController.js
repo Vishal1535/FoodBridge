@@ -389,7 +389,49 @@ export const verifyOtp = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+// 2b. Resend Verify OTP
+export const resendOtp = async (req, res) => {
+  try {
+    const { email } = req.body;
 
+    if (!email) {
+      return res.status(400).json({ message: "Email is required" });
+    }
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    if (user.isEmailVerified) {
+      return res.status(400).json({ message: "Email is already verified" });
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 min
+
+    await sendEmail({
+      to: email,
+      subject: "FoodBridge - New Verification OTP",
+      html: otpEmailTemplate({
+        name: user.name,
+        otp,
+        title: "Verify Your Email",
+      }),
+    });
+
+    user.otp = otp;
+    user.otpExpiry = otpExpiry;
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: "New OTP has been sent to your email.",
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 // 3. Login
 export const login = async (req, res) => {
   try {

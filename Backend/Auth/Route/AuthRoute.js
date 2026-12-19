@@ -11,6 +11,7 @@ import {
   uploadProfileImage,
   deleteProfileImage,
   changePassword,
+  resendOtp,
 } from "../Controller/AuthController.js";
 import { isAuthorized } from "../../Middleware/isAuthorized.js";
 import upload from "../../Middleware/upload.js";
@@ -24,6 +25,7 @@ AuthRouter.post("/login", login);
 AuthRouter.post("/logout", logout);
 AuthRouter.post("/forgot-password", forgotPassword);
 AuthRouter.post("/reset-password", resetPassword);
+AuthRouter.post("/resend-otp", resendOtp);
 
 // Protected Profile Routes (Login required)
 AuthRouter.get("/profile", isAuthorized, getProfile);

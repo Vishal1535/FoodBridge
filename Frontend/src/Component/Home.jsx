@@ -1,11 +1,11 @@
 import React from "react";
-import { ThemeToggle } from "./Theme/ThemeToggle";
+import { NavBar } from "./NavBar/NavBar";
 
 export const Home = () => {
   return (
-    <div className="p-6">
-      <ThemeToggle />
-      {/* Yahan baaki Home components render kar lena */}
-    </div>
+    <>
+      <NavBar />
+      {/* Aage ke components yahan render kar lena */}
+    </>
   );
 };
