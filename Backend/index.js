@@ -6,6 +6,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import connectDB from "./config/connectDB.js";
 import AuthRouter from "./Auth/Route/AuthRoute.js";
+import foodRouter from "./Food/Route/FoodRoute.js";
 
 // Load environment variables
 dotenv.config();
@@ -48,6 +49,7 @@ app.get("/", (req, res) => {
 // import authRoutes from './routes/authRoutes.js';
 // app.use('/api/auth', authRoutes);
 app.use("/",AuthRouter)
+app.use("/",foodRouter)
 
 // Global Error Handler
 app.use((err, req, res, next) => {
