@@ -1,4 +1,3 @@
-import fs from "fs/promises";
 import { Food } from "../../Model/FoodModel.js";
 import cloudinary from "../../../config/cloudinary.js";
 
@@ -28,11 +27,20 @@ const markExpired = () =>
     { status: "expired" },
   );
 
+// memoryStorage (req.file.buffer) ke liye upload_stream use karo
 const resolveImageData = async (req) => {
   if (req.file) {
-    const uploaded = await cloudinary.uploader.upload(req.file.path, {
-      folder: "foodbridge/foods",
+    const uploaded = await new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+        { folder: "foodbridge/foods" },
+        (error, result) => {
+          if (error) reject(error);
+          else resolve(result);
+        },
+      );
+      stream.end(req.file.buffer);
     });
+
     return { url: uploaded.secure_url, publicId: uploaded.public_id };
   }
 
@@ -42,10 +50,6 @@ const resolveImageData = async (req) => {
 
 const destroyImage = async (publicId) => {
   if (publicId) await cloudinary.uploader.destroy(publicId).catch(() => {});
-};
-
-const removeTempFile = async (req) => {
-  if (req.file?.path) await fs.unlink(req.file.path).catch(() => {});
 };
 
 const EDITABLE_FIELDS = [
@@ -111,8 +115,6 @@ export const createFood = async (req, res) => {
   } catch (error) {
     await destroyImage(imageData?.publicId);
     return sendError(res, error, "Failed to create food listing");
-  } finally {
-    await removeTempFile(req);
   }
 };
 
@@ -235,8 +237,6 @@ export const updateFood = async (req, res) => {
   } catch (error) {
     await destroyImage(newImage?.publicId);
     return sendError(res, error, "Failed to update food listing");
-  } finally {
-    await removeTempFile(req);
   }
 };
 

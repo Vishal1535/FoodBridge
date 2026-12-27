@@ -26,6 +26,11 @@ const initialState = {
   searchResults: [],
   homeFoods: [],
   selectedFood: null,
+  // ---------- Popup States ----------
+  createFoodPopup: false,
+  editFoodPopup: false,
+  deleteFoodPopup: false,
+  // ---------- Loading & Error ----------
   loading: false,
   actionLoading: false,
   error: null,
@@ -76,6 +81,41 @@ const foodSlice = createSlice({
     clearSelectedFood: (state) => {
       state.selectedFood = null;
     },
+    // ---------- Create Food Popup ----------
+    openCreateFoodPopup: (state) => {
+      state.createFoodPopup = true;
+      state.error = null;
+    },
+    closeCreateFoodPopup: (state) => {
+      state.createFoodPopup = false;
+    },
+    // ---------- Edit Food Popup ----------
+    openEditFoodPopup: (state, { payload }) => {
+      state.selectedFood = payload; // Jis food ko edit karna hai uska object pass karo
+      state.editFoodPopup = true;
+      state.error = null;
+    },
+    closeEditFoodPopup: (state) => {
+      state.editFoodPopup = false;
+      state.selectedFood = null;
+    },
+    // ---------- Delete Food Popup ----------
+    openDeleteFoodPopup: (state, { payload }) => {
+      state.selectedFood = payload; // Jis food ko delete karna hai uska object ya id pass karo
+      state.deleteFoodPopup = true;
+      state.error = null;
+    },
+    closeDeleteFoodPopup: (state) => {
+      state.deleteFoodPopup = false;
+      state.selectedFood = null;
+    },
+    // ---------- Sabhi Popups ek saath band karna ----------
+    closeAllFoodPopups: (state) => {
+      state.createFoodPopup = false;
+      state.editFoodPopup = false;
+      state.deleteFoodPopup = false;
+      state.selectedFood = null;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -96,14 +136,19 @@ const foodSlice = createSlice({
         state.myFoods.unshift(payload.food);
         state.stats.total += 1;
         state.stats.available += 1;
+        state.createFoodPopup = false; // Success hone par popup auto-close
       })
       .addCase(deleteFoodThunk.fulfilled, (state, { payload }) => {
         const food = state.myFoods.find((item) => item._id === payload.id);
-        if (!food) return;
-
-        state.stats.total -= 1;
-        state.stats[food.status] -= 1;
-        state.myFoods = state.myFoods.filter((item) => item._id !== payload.id);
+        if (food) {
+          state.stats.total -= 1;
+          state.stats[food.status] -= 1;
+          state.myFoods = state.myFoods.filter(
+            (item) => item._id !== payload.id,
+          );
+        }
+        state.deleteFoodPopup = false; // Success hone par popup auto-close
+        state.selectedFood = null;
       })
       .addMatcher(
         isAnyOf(
@@ -111,7 +156,13 @@ const foodSlice = createSlice({
           cancelFoodThunk.fulfilled,
           markPickedUpThunk.fulfilled,
         ),
-        (state, { payload }) => replaceFood(state, payload.food),
+        (state, { payload }) => {
+          replaceFood(state, payload.food);
+          if (state.editFoodPopup) {
+            state.editFoodPopup = false; // Edit success par popup auto-close
+            state.selectedFood = null;
+          }
+        },
       )
       // ---------- Loading aur error ----------
       .addMatcher(isAnyOf(...statusOf(fetchThunks, "pending")), (state) => {
@@ -145,6 +196,17 @@ const foodSlice = createSlice({
   },
 });
 
-export const { clearFoodError, clearSelectedFood } = foodSlice.actions;
+export const {
+  clearFoodError,
+  clearSelectedFood,
+  openCreateFoodPopup,
+  closeCreateFoodPopup,
+  openEditFoodPopup,
+  closeEditFoodPopup,
+  openDeleteFoodPopup,
+  closeDeleteFoodPopup,
+  closeAllFoodPopups,
+} = foodSlice.actions;
+
 const foodReducer = foodSlice.reducer;
 export default foodReducer;
