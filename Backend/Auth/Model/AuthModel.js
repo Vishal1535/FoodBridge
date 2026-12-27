@@ -2,11 +2,7 @@ import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
-    name: {
-      type: String,
-      required: true,
-      trim: true,
-    },
+    name: { type: String, required: true, trim: true },
     email: {
       type: String,
       required: true,
@@ -14,14 +10,19 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+    googleId: { type: String },
     password: {
       type: String,
-      required: true,
+      required: function () {
+        return !this.googleId; // Google user ko zaroorat nahi
+      },
       minlength: 6,
     },
     phone: {
       type: String,
-      required: true,
+      required: function () {
+        return !this.googleId;
+      },
       trim: true,
     },
     role: {
@@ -29,44 +30,18 @@ const userSchema = new mongoose.Schema(
       enum: ["donor", "ngo", "admin"],
       default: "donor",
     },
-    organizationName: {
-      type: String,
-      trim: true,
-      default: "", // Hotel ya Ashram ka naam
-    },
-    address: {
-      type: String,
-      trim: true,
-      default: "",
-    },
+    organizationName: { type: String, trim: true, default: "" },
+    address: { type: String, trim: true, default: "" },
     profileImage: {
-      url: { type: String, default: "" }, // Optional - Cloudinary URL
-      publicId: { type: String, default: "" }, // Delete/update ke kaam aayega
+      url: { type: String, default: "" },
+      publicId: { type: String, default: "" },
     },
-    isVerified: {
-      type: Boolean,
-      default: false, // Admin approve karega tab true hoga
-    },
-    isEmailVerified: {
-      type: Boolean,
-      default: false, // Email OTP verify hone par true hoga
-    },
-    otp: {
-      type: String,
-      default: null, // Register email OTP
-    },
-    otpExpiry: {
-      type: Date,
-      default: null,
-    },
-    resetPasswordOtp: {
-      type: String,
-      default: null, // Forgot password OTP
-    },
-    resetPasswordOtpExpiry: {
-      type: Date,
-      default: null,
-    },
+    isVerified: { type: Boolean, default: false }, // Admin approval
+    isEmailVerified: { type: Boolean, default: false },
+    otp: { type: String, default: null },
+    otpExpiry: { type: Date, default: null },
+    resetPasswordOtp: { type: String, default: null },
+    resetPasswordOtpExpiry: { type: Date, default: null },
   },
   { timestamps: true },
 );

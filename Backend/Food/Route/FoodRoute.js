@@ -7,7 +7,9 @@ import {
   getMyAddedFoods,
   updateFood,
   deleteFood,
-} from "../Controller/FoodController.js";
+  cancelFood,
+  markPickedUp,
+} from "../Controller/Donor/FoodController.js";
 import { isAuthorized } from "../../Middleware/isAuthorized.js";
 import { isDonor } from "../../Middleware/donorMiddleware.js";
 import upload from "../../Middleware/upload.js";
@@ -18,7 +20,7 @@ const foodRouter = express.Router();
 foodRouter.get("/search", searchFoods);
 foodRouter.get("/home", getHomePageFoods);
 
-// Sirf Donor ke routes
+// Sirf Donor ke routes (Manage My Food)
 foodRouter.get("/my-foods", isAuthorized, isDonor, getMyAddedFoods);
 foodRouter.post(
   "/create",
@@ -35,6 +37,8 @@ foodRouter.put(
   updateFood,
 );
 foodRouter.delete("/delete/:id", isAuthorized, isDonor, deleteFood);
+foodRouter.patch("/cancel/:id", isAuthorized, isDonor, cancelFood);
+foodRouter.patch("/picked-up/:id", isAuthorized, isDonor, markPickedUp);
 
 // Single food detail (ye hamesha neeche rakhna)
 foodRouter.get("/:id", getFoodById);

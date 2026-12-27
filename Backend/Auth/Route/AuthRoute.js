@@ -12,6 +12,7 @@ import {
   deleteProfileImage,
   changePassword,
   resendOtp,
+  continueWithGoogle,
 } from "../Controller/AuthController.js";
 import { isAuthorized } from "../../Middleware/isAuthorized.js";
 import upload from "../../Middleware/upload.js";
@@ -22,6 +23,7 @@ const AuthRouter = express.Router();
 AuthRouter.post("/register", upload.single("profileImage"), register);
 AuthRouter.post("/verify-otp", verifyOtp);
 AuthRouter.post("/login", login);
+AuthRouter.post("/google", continueWithGoogle);
 AuthRouter.post("/logout", logout);
 AuthRouter.post("/forgot-password", forgotPassword);
 AuthRouter.post("/reset-password", resetPassword);
