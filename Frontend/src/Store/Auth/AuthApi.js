@@ -62,6 +62,21 @@ export const loginThunk = createAsyncThunk(
   },
 );
 
+// 3b. Continue with Google
+export const continueWithGoogleThunk = createAsyncThunk(
+  "auth/continueWithGoogle",
+  async (token, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.post("/google", { token });
+      return data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Google login failed",
+      );
+    }
+  },
+);
+
 // 4. Logout
 export const logoutThunk = createAsyncThunk(
   "auth/logout",

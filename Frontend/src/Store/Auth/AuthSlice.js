@@ -3,6 +3,7 @@ import {
   registerThunk,
   verifyOtpThunk,
   loginThunk,
+  continueWithGoogleThunk,
   logoutThunk,
   forgotPasswordThunk,
   resetPasswordThunk,
@@ -97,6 +98,24 @@ const authSlice = createSlice({
         localStorage.setItem(USER_KEY, JSON.stringify(action.payload.user));
       })
       .addCase(loginThunk.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+
+      // 3b. Continue with Google (sets user + isAuthorized + localStorage)
+      .addCase(continueWithGoogleThunk.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+        state.message = null;
+      })
+      .addCase(continueWithGoogleThunk.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload.user;
+        state.isAuthorized = true;
+        state.message = action.payload.message;
+        localStorage.setItem(USER_KEY, JSON.stringify(action.payload.user));
+      })
+      .addCase(continueWithGoogleThunk.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })

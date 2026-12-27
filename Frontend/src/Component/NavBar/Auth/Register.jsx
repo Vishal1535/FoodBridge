@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import { GoogleLogin } from "@react-oauth/google";
 import {
   User,
   Mail,
@@ -19,7 +20,10 @@ import {
   Heart,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { registerThunk } from "../../../Store/Auth/AuthApi";
+import {
+  registerThunk,
+  continueWithGoogleThunk,
+} from "../../../Store/Auth/AuthApi";
 import { useTheme } from "../../../Context/ThemeContext";
 
 const WORDS = [
@@ -163,6 +167,19 @@ export const Register = () => {
       navigate("/verify-otp");
     } catch (err) {
       toast.error(err || "Registration failed");
+    }
+  };
+
+  // Google Login / Signup success handler
+  const handleGoogleSuccess = async (credentialResponse) => {
+    try {
+      const res = await dispatch(
+        continueWithGoogleThunk(credentialResponse.credential),
+      ).unwrap();
+      toast.success(res.message || "Logged in with Google!");
+      navigate("/");
+    } catch (err) {
+      toast.error(err || "Google login failed");
     }
   };
 
@@ -792,9 +809,49 @@ export const Register = () => {
             </div>
           </form>
 
+          {/* Divider */}
+          <div
+            style={{ animationDelay: "500ms" }}
+            className="fb-item my-5 flex items-center gap-3"
+          >
+            <div
+              className={`h-px flex-1 ${
+                isDark ? "bg-white/15" : "bg-orange-900/15"
+              }`}
+            />
+            <span
+              className={`text-[11px] font-semibold uppercase tracking-wider ${
+                isDark ? "text-white/45" : "text-slate-400"
+              }`}
+            >
+              or continue with
+            </span>
+            <div
+              className={`h-px flex-1 ${
+                isDark ? "bg-white/15" : "bg-orange-900/15"
+              }`}
+            />
+          </div>
+
+          {/* Google Login Button */}
+          <div
+            style={{ animationDelay: "520ms" }}
+            className="fb-item flex justify-center"
+          >
+            <GoogleLogin
+              onSuccess={handleGoogleSuccess}
+              onError={() => toast.error("Google Login Failed")}
+              theme={isDark ? "filled_black" : "outline"}
+              shape="pill"
+              size="large"
+              text="continue_with"
+              width="340"
+            />
+          </div>
+
           {/* Footer */}
           <div
-            style={{ animationDelay: "530ms" }}
+            style={{ animationDelay: "550ms" }}
             className="fb-item mt-6 text-center"
           >
             <p

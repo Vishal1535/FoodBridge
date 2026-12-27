@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Environment variables (secret keys aur .env ko Git se hide karne ke liye)
+.env
+.env.*
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

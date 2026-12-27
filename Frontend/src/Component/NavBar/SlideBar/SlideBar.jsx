@@ -9,19 +9,21 @@ import {
   LogOut,
   LayoutDashboard,
   PlusCircle,
-  Package,
   HeartHandshake,
   Users,
   ClipboardList,
   ShieldCheck,
   Search,
   ChevronRight,
-  Clock,
   Award,
-  MapPin,
   BarChart3,
   Bell,
   Heart,
+  UtensilsCrossed,
+  Inbox,
+  Truck,
+  History,
+  BadgeCheck,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { logoutThunk } from "../../../Store/Auth/AuthApi";
@@ -48,9 +50,14 @@ const ROLE_CONFIG = {
     label: "Donor",
     links: [
       { to: "/donor/dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { to: "/donor/donate-food", label: "Donate Food", icon: PlusCircle },
-      { to: "/donor/my-donations", label: "My Donations", icon: Package },
-      { to: "/donor/pickup-schedule", label: "Pickup Schedule", icon: Clock },
+      {
+        to: "/donor/manage-food",
+        label: "Manage My Food",
+        icon: UtensilsCrossed,
+      },
+      { to: "/donor/requests", label: "NGO Requests", icon: Inbox },
+      { to: "/donor/pickup-schedule", label: "Track Pickups", icon: Truck },
+      { to: "/donor/my-donations", label: "Donation History", icon: History },
       { to: "/donor/impact", label: "My Impact", icon: Award },
     ],
   },
@@ -58,23 +65,52 @@ const ROLE_CONFIG = {
     label: "NGO Partner",
     links: [
       { to: "/ngo/dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { to: "/ngo/available-food", label: "Browse Food", icon: Search },
-      { to: "/ngo/my-requests", label: "My Requests", icon: HeartHandshake },
-      { to: "/ngo/pickups", label: "Nearby Pickups", icon: MapPin },
-      { to: "/ngo/history", label: "Completed Meals", icon: Clock },
+      { to: "/ngo/available-food", label: "Find Food", icon: Search },
+      {
+        to: "/ngo/my-requests",
+        label: "My Food Requests",
+        icon: HeartHandshake,
+      },
+      { to: "/ngo/pickups", label: "Pickup Food", icon: Truck },
+      {
+        to: "/ngo/distribution",
+        label: "Record Food Distribution",
+        icon: UtensilsCrossed,
+      },
+      { to: "/ngo/history", label: "Received Food History", icon: History },
     ],
   },
   admin: {
     label: "Admin",
     links: [
-      { to: "/admin/dashboard", label: "Admin Panel", icon: ShieldCheck },
+      { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/admin/verify-ngos", label: "Verify NGOs", icon: BadgeCheck },
       { to: "/admin/users", label: "Manage Users", icon: Users },
-      { to: "/admin/donations", label: "All Donations", icon: ClipboardList },
-      { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
-      { to: "/admin/alerts", label: "Notifications", icon: Bell },
+      {
+        to: "/admin/donations",
+        label: "Manage Donations",
+        icon: ClipboardList,
+      },
+      { to: "/admin/analytics", label: "Reports & Analytics", icon: BarChart3 },
+      { to: "/admin/alerts", label: "Send Notifications", icon: Bell },
     ],
   },
 };
+
+const ACCOUNT_LINKS = [
+  {
+    to: "/profile",
+    label: "My Profile",
+    icon: User,
+    hover: "group-hover:scale-110",
+  },
+  {
+    to: "/settings",
+    label: "Settings",
+    icon: Settings,
+    hover: "group-hover:rotate-90",
+  },
+];
 
 export const SlideBar = ({ isOpen, onClose, user }) => {
   const dispatch = useDispatch();
@@ -139,21 +175,7 @@ export const SlideBar = ({ isOpen, onClose, user }) => {
   const currentRole = ROLE_CONFIG[roleKey] || ROLE_CONFIG.donor;
   const initial = user?.name?.charAt(0)?.toUpperCase() || "U";
   const isActive = (to) => location.pathname.startsWith(to);
-
-  const accountLinks = [
-    {
-      to: "/profile",
-      label: "My Profile",
-      icon: User,
-      hover: "group-hover:scale-110",
-    },
-    {
-      to: "/settings",
-      label: "Settings",
-      icon: Settings,
-      hover: "group-hover:rotate-90",
-    },
-  ];
+  const menuEnd = 180 + currentRole.links.length * 60;
 
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex justify-end">
@@ -261,12 +283,10 @@ export const SlideBar = ({ isOpen, onClose, user }) => {
             isDark ? SUNSET_ACCENT.heroDark : SUNSET_ACCENT.heroLight
           }`}
         >
-          {/* blobs */}
           <div className="fbs-blob-a pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-amber-300/30 blur-2xl" />
           <div className="fbs-blob-b pointer-events-none absolute -bottom-12 -left-8 h-36 w-36 rounded-full bg-rose-500/30 blur-2xl" />
           <div className="pointer-events-none absolute inset-0 opacity-[.08] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:14px_14px]" />
 
-          {/* top bar */}
           <div className="relative z-10 flex items-center justify-between">
             <div className="flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-2.5 py-1 backdrop-blur-md">
               <span className="fbs-live h-1.5 w-1.5 rounded-full bg-amber-200 text-amber-200" />
@@ -283,7 +303,6 @@ export const SlideBar = ({ isOpen, onClose, user }) => {
             </button>
           </div>
 
-          {/* profile */}
           <div
             className="fbs-pop relative z-10 mt-5 flex items-center gap-4"
             style={{ animationDelay: "100ms" }}
@@ -325,7 +344,6 @@ export const SlideBar = ({ isOpen, onClose, user }) => {
             </div>
           </div>
 
-          {/* wave divider */}
           <svg
             className={`pointer-events-none absolute -bottom-px left-0 w-full transition-colors duration-300 ${
               isDark ? "text-[#1b0b33]" : "text-white"
@@ -411,7 +429,7 @@ export const SlideBar = ({ isOpen, onClose, user }) => {
           {/* divider */}
           <div
             className="fbs-item flex items-center gap-3 px-2 py-3"
-            style={{ animationDelay: "500ms" }}
+            style={{ animationDelay: `${menuEnd}ms` }}
           >
             <span
               className={`h-px flex-1 bg-gradient-to-r from-transparent ${
@@ -432,14 +450,14 @@ export const SlideBar = ({ isOpen, onClose, user }) => {
             />
           </div>
 
-          {accountLinks.map(({ to, label, icon: Icon, hover }, idx) => {
+          {ACCOUNT_LINKS.map(({ to, label, icon: Icon, hover }, idx) => {
             const active = isActive(to);
             return (
               <Link
                 key={to}
                 to={to}
                 onClick={handleClose}
-                style={{ animationDelay: `${540 + idx * 60}ms` }}
+                style={{ animationDelay: `${menuEnd + 40 + idx * 60}ms` }}
                 className={`fbs-item fbs-row group relative flex items-center gap-3 rounded-xl px-2.5 py-2.5 text-sm font-semibold transition-all duration-300 hover:translate-x-1 active:scale-[.98] ${
                   active
                     ? isDark
@@ -488,7 +506,7 @@ export const SlideBar = ({ isOpen, onClose, user }) => {
               ? "border-white/10 bg-[#14071f]/80"
               : "border-orange-200/70 bg-white/70"
           }`}
-          style={{ animationDelay: "680ms" }}
+          style={{ animationDelay: `${menuEnd + 160}ms` }}
         >
           <button
             onClick={handleLogout}
